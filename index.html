@@ -1005,6 +1005,30 @@
   }
   .pay-pending[hidden]{display:none}
   .pay-pending.is-hot{animation:nudge .45s ease}
+
+  /* 카카오페이 송금 결제 */
+  .pay-kp{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .pay-step{display:flex;align-items:flex-start;gap:9px}
+  .pay-step-n{
+    flex:none;width:19px;height:19px;margin-top:14px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--accent-soft);color:var(--accent);
+    font-family:var(--mono);font-size:10px;font-weight:700;
+  }
+  .pay-step-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+  .pay-btn.kp{background:#FEE500;border-color:#FEE500;color:#191600}
+  .pay-btn.kp:active{transform:scale(.99)}
+  .pay-kp-hint{margin:0;font-size:10.5px;line-height:1.6;color:var(--ink-3);letter-spacing:-.015em;word-break:keep-all}
+  .pay-kp-hint b{color:var(--ink-2);font-weight:700}
+  .pay-kp-done{
+    display:flex;align-items:center;gap:9px;padding:11px 12px;
+    border:1px solid var(--line-2);border-radius:12px;
+    font-size:11.5px;font-weight:600;letter-spacing:-.02em;color:var(--ink-2);cursor:pointer;
+  }
+  .pay-kp-done input{flex:none;width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
+  .pay-kp-done.is-on{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+  .pay-kp-done.is-nudge{animation:nudge .45s ease}
+  .pay-btn#payUnlock[aria-disabled="true"]{background:var(--surface-2);border-color:var(--line-2);color:var(--ink-3);opacity:1}
   @keyframes nudge{0%{transform:none}25%{transform:translateX(-3px)}55%{transform:translateX(3px)}100%{transform:none}}
 
   /* 사업자 정보 · 약관 */
@@ -1422,21 +1446,34 @@
       <li><b>영수증 풀버전</b> SIGNAL RECEIPT와 1080×1920 스토리 카드 저장</li>
     </ul>
 
-    <div class="pay-ways" id="payWays">
-      <button class="pay-btn primary" type="button" data-paymethod="card">카드로 990원 결제</button>
-      <button class="pay-btn" type="button" data-paymethod="tosspay">토스페이</button>
-      <button class="pay-btn" type="button" data-paymethod="kakaopay">카카오페이</button>
+    <div class="pay-kp">
+      <div class="pay-step">
+        <span class="pay-step-n" aria-hidden="true">1</span>
+        <div class="pay-step-body">
+          <a class="pay-btn kp" id="kpSend" href="https://qr.kakaopay.com/Ej79jvIF6" target="_blank" rel="noopener">💛 카카오페이로 990원 보내기</a>
+          <p class="pay-kp-hint">카카오페이 창에서 <b>990원</b>을 송금하고 이 화면으로 돌아와 주세요.</p>
+        </div>
+      </div>
+      <div class="pay-step">
+        <span class="pay-step-n" aria-hidden="true">2</span>
+        <div class="pay-step-body">
+          <label class="pay-kp-done" id="payDoneBox">
+            <input type="checkbox" id="payDone">
+            <span>990원 송금을 완료했습니다</span>
+          </label>
+          <button class="pay-btn primary" id="payUnlock" type="button" aria-disabled="true">전체 리포트 + 영수증 열기</button>
+        </div>
+      </div>
+      <p class="pay-status" id="payStatus" role="status" aria-live="polite" hidden></p>
     </div>
-    <p class="pay-status" id="payStatus" role="status" aria-live="polite" hidden></p>
-    <p class="pay-pending" id="payPending" hidden>정식 결제 심사 연결 준비 중입니다. 카드·토스페이·카카오페이 결제는 승인이 끝나는 대로 열립니다.</p>
 
     <p class="pay-terms">
-      결제하면 <button type="button" class="pay-doc" data-doc="terms">이용약관</button>과 <button type="button" class="pay-doc" data-doc="refund">환불 규정</button>에 동의한 것으로 봅니다.
-      디지털 콘텐츠라 <b>결제 후 열람을 시작하면 청약철회가 제한</b>됩니다.
+      송금하면 <button type="button" class="pay-doc" data-doc="terms">이용약관</button>과 <button type="button" class="pay-doc" data-doc="refund">환불 규정</button>에 동의한 것으로 봅니다.
+      디지털 콘텐츠라 <b>열람을 시작하면 청약철회가 제한</b>됩니다.
     </p>
 
     <p class="pay-fine" id="payFine">
-      결제는 포트원(PortOne)을 통해 처리되고 카드 정보는 이 사이트에 저장되지 않습니다. 열람 권한은 이 브라우저에만 저장되므로, 브라우저 기록을 지우거나 다른 기기로 열면 다시 잠깁니다. 톡 내용은 결제 과정에서도 어디에도 보내지 않습니다.
+      990원은 카카오페이 송금 링크로 보내고, 이 사이트는 카드나 계좌 정보를 받지 않습니다. 열람 권한은 이 브라우저에만 저장되므로 브라우저 기록을 지우거나 다른 기기로 열면 다시 잠깁니다. 톡 내용은 송금 과정에서도 어디에도 보내지 않습니다.
     </p>
   </div>
 </div>
@@ -1481,9 +1518,9 @@
 
     <details class="sf-more">
       <summary>대화 내용은 어디로 가나요?<span class="car">▾</span></summary>
-      <p><b>어디에도 가지 않습니다.</b> 카톡 내보내기 파일이나 붙여넣은 글은 서버로 전송되지 않고 이 브라우저 안에서만 계산됩니다. 결제 버튼을 누를 때만 결제대행사(포트원) 스크립트를 불러오고, 그때도 대화 내용은 전송되지 않습니다.</p>
+      <p><b>어디에도 가지 않습니다.</b> 카톡 내보내기 파일이나 붙여넣은 글은 서버로 전송되지 않고 이 브라우저 안에서만 계산됩니다. 송금 링크를 누를 때만 카카오페이 창이 열리고, 그때도 대화 내용은 전송되지 않습니다.</p>
       <p>대화 내용은 저장하지 않고, 새로고침하면 입력도 함께 사라집니다. 다시 열었을 때 남는 것은 진행 단계와 상대 이름 정도이고, 하단의 <b>톡 지우고 처음부터</b>를 누르면 그것까지 지워집니다.</p>
-      <p>광고나 결제대행사가 추가되면 그 사업자의 쿠키·집계 방식이 별도로 적용될 수 있습니다.</p>
+      <p>광고가 추가되면 그 사업자의 쿠키·집계 방식이 별도로 적용될 수 있습니다.</p>
     </details>
 
     <!-- 사업자 정보 · 약관 (PG 심사용, BUSINESS 설정에서 자동 채움) -->
@@ -1535,11 +1572,14 @@
 <script>
 (function () {
   "use strict";
-  /* ══════════ 990원 결제 설정 (PortOne V2) ══════════
-     storeId / channelKey만 채우면 결제 버튼이 바로 살아납니다.
-     비어 있으면 버튼을 누를 때 '정식 결제 심사 연결 준비 중입니다' 안내가 뜽니다. */
+  /* ══════════ 990원 결제 설정 ══════════
+     mode: 'kakaopay_link'  → 카카오페이 송금 링크(kakaoPayLink)로 990원을 받고,
+                              이용자가 송금 완료를 확인하면 잠금을 풉니다. (지금 쓰는 방식)
+     mode: 'portone'        → 정식 PG 전환용. storeId / channelKey를 채우면 포트원 V2 결제창이 뜹니다. */
   const PAY_CONFIG = {
+    mode: 'kakaopay_link',
     price: 990,
+    kakaoPayLink: 'https://qr.kakaopay.com/Ej79jvIF6',
     storeId: '',            // 포트원 관리자 콘솔 > 연동 정보 > 상점 ID
     channelKey: '',         // 포트원 관리자 콘솔 > 채널 관리 > 채널 키 (예: 토스페이먼츠)
     sdkUrl: 'https://cdn.portone.io/v2/browser-sdk.js',
@@ -1548,16 +1588,16 @@
     key: 'ts.paid.v1'
   };
 
-  /* PG 심사용 사업자 정보. 빈 값은 '미입력'으로 표시됩니다. */
+  /* 운영 정보. 비어 있는 항목은 화면에 나오지 않습니다. 사업자 정보가 나오면 여기에 채우면 됩니다. */
   const BUSINESS = {
-    company: '',            // 상호명
+    company: '톡시그널',      // 상호명
     ceo: '',                // 대표자명
     bizNo: '',              // 사업자등록번호
     mailOrderNo: '',        // 통신판매업 신고번호
     address: '',            // 사업장 주소
-    email: '',              // 고객센터 이메일
-    phone: '',              // 고객센터 전화
-    hours: '평일 10:00~18:00 (공휴일 휴무)'
+    email: 'heechanii088@gmail.com',   // 문의 이메일
+    phone: '',              // 문의 전화
+    hours: ''               // 운영시간
   };
 
   /* ───────────── utils ───────────── */
@@ -2795,7 +2835,7 @@
   let paying = false;
 
   function payKeysReady() {
-    return !!(PAY_CONFIG.storeId && PAY_CONFIG.channelKey);
+    return PAY_CONFIG.mode === 'portone' && !!(PAY_CONFIG.storeId && PAY_CONFIG.channelKey);
   }
 
   function setPayStatus(msg, isError) {
@@ -2808,22 +2848,33 @@
 
   function paintPay() {
     const priceTxt = PAY_CONFIG.price.toLocaleString('ko-KR') + '원';
+    const priceEl = $('#payPrice');
+    if (priceEl) priceEl.textContent = String(PAY_CONFIG.price);
+
+    /* 카카오페이 송금 링크 */
+    const send = $('#kpSend');
+    if (send) {
+      send.href = PAY_CONFIG.kakaoPayLink;
+      send.textContent = '💛 카카오페이로 ' + priceTxt + ' 보내기';
+    }
+    const done = $('#payDone');
+    const doneBox = $('#payDoneBox');
+    if (doneBox && done) doneBox.classList.toggle('is-on', !!done.checked);
+    const unlock = $('#payUnlock');
+    if (unlock) unlock.setAttribute('aria-disabled', done && done.checked ? 'false' : 'true');
+
+    /* 정식 PG(포트원) 모드로 바꿀 때 쓰는 버튼 라벨. 지금 모드에서는 화면에 없습니다. */
     const labels = {
       card: '카드로 ' + priceTxt + ' 결제',
       tosspay: '토스페이',
       kakaopay: '카카오페이'
     };
-    const ready = payKeysReady();
     $$('[data-paymethod]').forEach((b) => {
       const m = b.dataset.paymethod;
       if (labels[m]) b.textContent = labels[m];
-      b.classList.toggle('is-pending', !ready);
+      b.classList.toggle('is-pending', !payKeysReady());
       b.removeAttribute('aria-disabled');
     });
-    const priceEl = $('#payPrice');
-    if (priceEl) priceEl.textContent = String(PAY_CONFIG.price);
-    const pending = $('#payPending');
-    if (pending) pending.hidden = ready;
   }
 
   /* 포트원 SDK는 결제 버튼을 누를 때만 불러옴 (그 전까지 외부 요청 없음) */
@@ -2850,6 +2901,7 @@
 
   async function payWith(method) {
     if (paying) return;
+    if (PAY_CONFIG.mode !== 'portone') return;
     if (!payKeysReady()) {
       const pending = $('#payPending');
       if (pending) {
@@ -2911,6 +2963,8 @@
     document.documentElement.setAttribute('data-payopen', '');
     requestAnimationFrame(() => mask.classList.add('on'));
     setPayStatus('');
+    const doneEl = $('#payDone');
+    if (doneEl) doneEl.checked = false;
     paintPay();
     const sheet = $('#paySheet');
     if (sheet) { try { sheet.focus({ preventScroll: true }); } catch (e) { sheet.focus(); } }
@@ -2945,12 +2999,28 @@
     setPayStatus('');
     closePay();
     applyGate();
-    toast(paid ? '결제 완료. 전체 리포트가 열렸습니다' : '이미 결제된 리포트입니다. 다시 열었습니다');
+    toast(paid ? '송금 확인. 전체 리포트가 열렸습니다' : '이미 결제된 리포트입니다. 다시 열었습니다');
     const box = $('#lockPsych');
     if (box) {
       const y = box.getBoundingClientRect().top + window.scrollY - 74;
       window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     }
+  }
+
+  /* 카카오페이 송금 완료를 확인받고 잠금 해제 */
+  function completeKakaoLink() {
+    const done = $('#payDone');
+    if (!done || !done.checked) {
+      setPayStatus('카카오페이로 990원을 송금한 뒤 확인란에 체크해 주세요', true);
+      const box = $('#payDoneBox');
+      if (box) {
+        box.classList.remove('is-nudge');
+        void box.offsetWidth;
+        box.classList.add('is-nudge');
+      }
+      return;
+    }
+    unlockAfterPayment('kakaopay-link-' + Date.now().toString(36));
   }
 
   /* ══════════ 사업자 정보 · 약관 ══════════ */
@@ -2971,9 +3041,9 @@
         <p>서비스는 회원가입 없이 이용할 수 있습니다. 유료 리포트는 결제가 완료된 브라우저에서 열람 권한이 저장되는 방식으로 제공됩니다.</p>
         <h3>제4조 (결제)</h3>
         <ol>
-          <li>유료 리포트의 가격은 990원이며, 결제는 결제대행사(포트원)를 통해 카드·토스페이·카카오페이로 진행됩니다.</li>
-          <li>결제 금액과 상품 내용은 결제 전 화면에 표시합니다.</li>
-          <li>카드 정보는 서비스가 저장하지 않으며 결제대행사가 처리합니다.</li>
+          <li>유료 리포트의 가격은 990원이며, 화면의 카카오페이 송금 링크로 결제합니다. 990원을 송금하고 송금 완료를 확인하면 리포트가 열립니다.</li>
+          <li>결제 금액과 상품 내용은 송금 전 화면에 표시합니다.</li>
+          <li>서비스는 카드번호나 계좌 정보를 수집하거나 저장하지 않습니다.</li>
         </ol>
         <h3>제5조 (청약철회 및 환불)</h3>
         <p>유료 리포트는 디지털 콘텐츠입니다. 청약철회와 환불은 아래 환불 규정을 따릅니다.</p>
@@ -2981,7 +3051,7 @@
         <ol>
           <li>판독 결과는 대화 패턴을 계산한 참고 자료로, 상대의 실제 마음이나 관계의 결과를 보장하지 않습니다.</li>
           <li>이용자가 올린 대화의 내용과 그에 따른 판단은 이용자 책임입니다.</li>
-          <li>천재지변, 통신 장애, 결제대행사 장애 등 서비스가 통제할 수 없는 사유로 생긴 손해에 대해서는 책임을 지지 않습니다.</li>
+          <li>천재지변, 통신 장애, 송금·결제 서비스 장애 등 서비스가 통제할 수 없는 사유로 생긴 손해에 대해서는 책임을 지지 않습니다.</li>
         </ol>
         <h3>제7조 (금지행위)</h3>
         <p>타인의 대화를 동의 없이 올리거나, 판독 결과를 타인을 협박·비방하는 데 쓰는 행위를 금지합니다.</p>
@@ -2997,17 +3067,17 @@
         <p>카톡 내보내기 파일과 붙여넣은 글은 <b>서버로 전송되지 않고</b> 이용자 브라우저 안에서만 계산됩니다. 서비스는 대화 원문을 저장하지 않습니다.</p>
         <h3>2. 수집하는 개인정보</h3>
         <ul>
-          <li>결제 시: 결제대행사를 통해 결제 승인 정보(결제번호, 승인금액, 승인시각)를 받습니다.</li>
+          <li>결제 시: 이용자가 카카오페이 송금으로 결제하고, 서비스는 송금 여부를 화면에서 확인합니다. 서비스가 송금 계좌나 카드 정보를 받아 저장하지는 않습니다.</li>
           <li>문의 시: 이용자가 보낸 이메일 주소와 문의 내용.</li>
         </ul>
-        <p>카드번호 등 결제수단 정보는 서비스가 수집하거나 저장하지 않습니다.</p>
+        <p>카드번호나 계좌 정보 등 결제수단 정보는 서비스가 수집하거나 저장하지 않습니다.</p>
         <h3>3. 이용 목적</h3>
         <p>유료 리포트 열람 권한 확인, 결제·환불 처리, 문의 응대, 법령상 거래 기록 보관.</p>
         <h3>4. 보유 기간</h3>
         <p>결제·환불 기록은 전자상거래 등에서의 소비자보호에 관한 법률에 따라 5년간 보관한 뒤 파기합니다. 문의 메일은 처리 완료 후 1년 뒤 파기합니다.</p>
         <h3>5. 처리 위탁 및 제3자 제공</h3>
         <ul>
-          <li>결제 처리: 주식회사 포트원, 결제대행사(토스페이먼츠 등 계약한 PG)</li>
+          <li>결제: 카카오페이(송금 링크)</li>
           <li>사이트 호스팅: Vercel Inc.</li>
         </ul>
         <p>위 목적 범위를 넘겨 개인정보를 제공하지 않습니다.</p>
@@ -3043,18 +3113,24 @@
   function renderBiz() {
     const box = $('#bizList');
     if (!box) return;
-    const contact = [BUSINESS.phone, BUSINESS.email].filter(Boolean).join(' · ');
+    const contact = [BUSINESS.email, BUSINESS.phone].filter(Boolean).join(' · ');
     const rows = [
       ['상호', BUSINESS.company],
       ['대표', BUSINESS.ceo],
       ['사업자등록번호', BUSINESS.bizNo],
       ['통신판매업', BUSINESS.mailOrderNo],
       ['주소', BUSINESS.address],
-      ['고객센터', contact],
+      ['문의', contact],
       ['운영시간', BUSINESS.hours]
-    ];
+    ].filter((row) => !!row[1]);
+    const sec = box.closest('.biz');
+    if (!rows.length) {
+      box.innerHTML = '';
+      if (sec) sec.hidden = true;
+      return;
+    }
     box.innerHTML = rows.map((row) =>
-      '<dt>' + esc(row[0]) + '</dt><dd>' + (row[1] ? esc(row[1]) : '<span class="biz-todo">미입력</span>') + '</dd>'
+      '<dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd>'
     ).join('');
   }
 
@@ -4272,6 +4348,14 @@
     });
     const payClose = $('#payClose');
     if (payClose) payClose.addEventListener('click', closePay);
+    const kpSend = $('#kpSend');
+    if (kpSend) kpSend.addEventListener('click', () => {
+      setPayStatus('카카오페이 창에서 990원을 송금한 뒤, 이 화면으로 돌아와 확인란에 체크해 주세요', false);
+    });
+    const payDone = $('#payDone');
+    if (payDone) payDone.addEventListener('change', () => { setPayStatus(''); paintPay(); });
+    const payUnlock = $('#payUnlock');
+    if (payUnlock) payUnlock.addEventListener('click', completeKakaoLink);
     const docClose = $('#docClose');
     if (docClose) docClose.addEventListener('click', closeDoc);
     const payMask = $('#payModal');

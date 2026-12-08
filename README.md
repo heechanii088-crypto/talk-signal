@@ -31,32 +31,34 @@
 
 잠금 판정은 `gateOpen()` 하나로 모여 있습니다. 결제 후 열람 권한은 `localStorage`의 `ts.paid.v1`에 대화 서명별로 저장되고, 브라우저 기록을 지우면 다시 잠깁니다.
 
-## 결제 설정 (PortOne V2)
+## 결제 설정
 
 `index.html`의 스크립트 상단 두 객체만 채우면 됩니다.
 
 ```js
 const PAY_CONFIG = {
+  mode: 'kakaopay_link',   // 지금 방식: 카카오페이 송금 링크
   price: 990,
-  storeId: '',            // 포트원 관리자 콘솔 > 연동 정보 > 상점 ID
-  channelKey: '',         // 포트원 관리자 콘솔 > 채널 관리 > 채널 키 (토스페이먼츠 등)
+  kakaoPayLink: 'https://qr.kakaopay.com/Ej79jvIF6',
+  storeId: '',             // 정식 PG 전환 시 (포트원 관리자 콘솔 > 상점 ID)
+  channelKey: '',          // 정식 PG 전환 시 (채널 키)
   ...
 };
 
-const BUSINESS = {        // PG 심사용 사업자 정보 (비우면 푸터에 '미입력'으로 표시)
-  company: '', ceo: '', bizNo: '', mailOrderNo: '', address: '', email: '', phone: '', ...
+const BUSINESS = {         // 운영 정보. 비어 있는 항목은 화면에 나오지 않습니다.
+  company: '톡시그널', email: 'heechanii088@gmail.com', ...
 };
 ```
 
-- `storeId` / `channelKey`가 비어 있으면 결제 버튼은 '준비 중' 톤으로 보이고, 누르면 "정식 결제 심사 연결 준비 중입니다" 안내가 뜹니다.
-- 값이 채워지면 `PortOne.requestPayment`가 바로 호출됩니다. 결제수단은 카드(`CARD`), 토스페이(`EASY_PAY`+`TOSSPAY`), 카카오페이(`EASY_PAY`+`KAKAOPAY`) 세 가지입니다.
-- 결제 ID는 `talk-<timestamp>-<random>` 형식으로 매번 새로 만듭니다.
+- `mode: 'kakaopay_link'` (지금): 결제 모달이 ① `[💛 카카오페이로 990원 보내기]` (송금 링크 새 창) → ② `990원 송금을 완료했습니다` 확인 체크 → ③ `[전체 리포트 + 영수증 열기]` 순서로 동작합니다. ③을 누르면 `ts.paid.v1`에 열람 권한이 저장되고 즉시 잠금이 풀립니다.
+- `mode: 'portone'`: `storeId` / `channelKey`를 채우면 포트원 V2 결제창(`PortOne.requestPayment`)으로 전환됩니다. 결제수단은 카드(`CARD`), 토스페이(`EASY_PAY`+`TOSSPAY`), 카카오페이(`EASY_PAY`+`KAKAOPAY`)입니다.
+- 결제 ID는 `kakaopay-link-<timestamp>` 또는 `talk-<timestamp>-<random>` 형식으로 매번 새로 만듭니다.
 
 ### 남은 일 (정식 오픈 전)
 
-1. 포트원 콘솔에서 상점 ID와 채널 키를 발급해 `PAY_CONFIG`에 넣기.
-2. `BUSINESS`에 상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소, 고객센터 이메일·전화 채우기.
-3. **서버 결제 검증**: 지금은 브라우저 응답만으로 잠금을 풉니다. `paymentId`를 서버(Vercel 서버리스 함수)로 보내 PortOne REST로 결제 상태를 조회하고, `status === "PAID"`일 때만 열어야 합니다. 검증이 없으면 개발자 도구로 우회할 수 있습니다.
+1. `mode`를 `portone`으로 바꾸고 포트원 콘솔에서 상점 ID와 채널 키를 받아 `PAY_CONFIG`에 넣기.
+2. `BUSINESS`에 상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소, 문의 이메일·전화 채우기.
+3. **서버 결제 검증**: 포트원 모드에서 지금은 브라우저 응답만으로 잠금을 풉니다. `paymentId`를 서버(Vercel 서버리스 함수)로 보내 PortOne REST로 결제 상태를 조회하고, `status === "PAID"`일 때만 열어야 합니다. 검증이 없으면 개발자 도구로 우회할 수 있습니다.
 
 ## 법적 고지
 
