@@ -144,6 +144,30 @@
   .lang-sw button:hover{color:var(--ink-2)}
   .lang-sw button.on{background:var(--ink);color:var(--bg)}
 
+  /* ══════════ 무료 안내 (12월 한정 · 1월 유료 전환 예정) ══════════ */
+  .notice{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    width:fit-content;max-width:100%;margin:11px auto 0;padding:6px 13px 7px;
+    border:1px solid rgba(217,87,109,.22);border-radius:999px;
+    background:
+      radial-gradient(130% 240% at 0% 50%, var(--accent-soft), transparent 64%),
+      linear-gradient(180deg,var(--surface),rgba(255,251,244,.70));
+    box-shadow:0 14px 30px -28px rgba(57,40,48,.6);
+    font-size:10.5px;font-weight:700;line-height:1.45;letter-spacing:-.015em;
+    color:var(--ink-2);text-align:center;word-break:keep-all;
+  }
+  .notice b{color:var(--accent);font-weight:800}
+  .notice-dot{
+    flex:none;width:5px;height:5px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  .free-note{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    margin-top:13px;font-size:10px;font-weight:600;letter-spacing:-.01em;
+    color:var(--ink-3);text-align:center;word-break:keep-all;
+  }
+  .free-note .notice-dot{width:4px;height:4px;box-shadow:0 0 0 2px var(--accent-soft)}
+
   /* ══════════ landing ══════════ */
   .landing{padding-top:26px}
   .eyebrow{
@@ -888,6 +912,12 @@
     </div>
   </header>
 
+  <!-- 12월 한정 무료 · 1월 유료 전환 예정 안내 -->
+  <div class="notice" role="note" id="freeNotice">
+    <i class="notice-dot" aria-hidden="true"></i>
+    <span data-en="Free in December · <b>Paid access starts Jan 2027</b>">12월 한정 전 기능 무료 · <b>1월부터 유료 전환 예정</b></span>
+  </div>
+
   <!-- ══════════ 01 · 입력 ══════════ -->
   <section id="inputStage">
     <div class="landing">
@@ -1179,6 +1209,10 @@
           <span data-en="Copy summary">텍스트 복붙</span>
         </button>
       </div>
+      <p class="free-note">
+        <i class="notice-dot" aria-hidden="true"></i>
+        <span data-en="Free in December · Paid access starts Jan 2027">12월 한정 전 기능 무료 · 1월부터 유료 전환 예정</span>
+      </p>
     </div>
 
     <footer class="foot">
