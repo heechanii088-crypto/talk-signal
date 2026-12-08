@@ -894,6 +894,14 @@
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
+  <!-- GA4: KR/EN split + conversion events (free) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2QPGPD8Z9G"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-2QPGPD8Z9G');
+  </script>
 </head>
 <body>
 <div class="wrap" id="top">
@@ -1333,6 +1341,13 @@
   const round1 = (n) => Math.round(n * 10) / 10;
   const pad2 = (n) => String(n).padStart(2, '0');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ───────────── analytics (GA4) ───────────── */
+  function tsEvent(name, params) {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    } catch (e) {}
+  }
 
   function hashStr(s) {
     let h = 2166136261;
@@ -3298,6 +3313,8 @@
   const METHODS = ['file', 'paste'];
   let method = 'file';      /* 지금 화면에 보이는 방식 */
   let methodPref = 'file';  /* 마지막으로 고른 방식 (넓은 화면에서 복원) */
+  let srcMode = 'upload';   /* 분석 입력 출처: 'upload' (직접 올림/붙임) | 'sample' (샘플) */
+  let completeFired = false;
 
   /* ══════════ 작은 도구 ══════════ */
   function toast(msg) {
@@ -3931,6 +3948,7 @@
       a.click();
       setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 500);
       toast(L('스토리 카드 저장 완', 'Story card saved'));
+      tsEvent('receipt_saved', { lang: LOC, mode: srcMode });
     } catch (e) {
       try { console.error('card save failed', e); } catch (e2) {}
       toast(L('저장 막힘. 화면 캡처해줘', 'Save blocked. Take a screenshot instead.'));
@@ -4012,7 +4030,14 @@
     if (b2) b2.disabled = on;
   }
 
+  function fireAnalysisComplete(r) {
+    if (completeFired) return;
+    completeFired = true;
+    tsEvent('analysis_complete', { lang: LOC, mode: srcMode });
+  }
+
   function startAnalysis(useScan) {
+    completeFired = false;
     const raw = $('#chatInput').value.trim();
     if (raw.length < 15) {
       if (method === 'file') {
@@ -4035,6 +4060,7 @@
       setStage('result');
       setTab(state.tab, true);
       setAnalyzeBusy(false);
+      fireAnalysisComplete(r);
     }
   }
 
@@ -4084,6 +4110,7 @@
       setTab(state.tab, true);
       setAnalyzeBusy(false);
       window.scrollTo({ top: 0, behavior: 'auto' });
+      fireAnalysisComplete(state.report);
     }, total + 260);
   }
 
@@ -4291,6 +4318,7 @@
 
   function loadTxtFile(file) {
     if (!file) return;
+    srcMode = 'upload';
     if (!/\.(txt|csv)$/i.test(file.name)) {
       toast(L('카톡·왓츠앱에서 내보낸 .txt 파일만 됨', 'Use a .txt file exported from KakaoTalk or WhatsApp'));
       return;
@@ -4381,6 +4409,7 @@
   /* ══════════ 연결 ══════════ */
   function init() {
     applyLangChrome();
+    tsEvent('page_lang', { lang: LOC });
 
     $$('.lang-sw button').forEach((b) => {
       b.addEventListener('click', () => {
@@ -4398,6 +4427,7 @@
     $$('.chip[data-sample]').forEach((chip) => {
       chip.addEventListener('click', () => {
         const i = +chip.dataset.sample;
+        srcMode = 'sample';
         setMethod('paste');
         $('#chatInput').value = (EN ? SAMPLES_EN : SAMPLES)[i];
         $('#chatInput').scrollTop = 0;
@@ -4441,12 +4471,14 @@
     });
 
     $('#analyzeBtn').addEventListener('click', () => {
+      srcMode = 'upload';
       prepareNewAnalysis();
       startAnalysis(true);
     });
 
     const btn2 = $('#analyzeBtn2');
     if (btn2) btn2.addEventListener('click', () => {
+      srcMode = 'upload';
       prepareNewAnalysis();
       startAnalysis(true);
     });
