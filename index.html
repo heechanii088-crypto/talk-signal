@@ -865,6 +865,37 @@
     .bub{max-width:70%}
     .tk-rx p{font-size:13.5px}
   }
+
+  /* ══════════ Polar paywall · EN only ══════════ */
+  .pl-host{position:relative}
+  .pl-host.pl-locked > *:not(.pl-veil){filter:blur(7px) saturate(.85);pointer-events:none;user-select:none}
+  .pl-veil{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:20px 18px;text-align:center;border-radius:16px;background:linear-gradient(180deg,rgba(247,242,234,.12) 0%,rgba(247,242,234,.82) 40%,rgba(247,242,234,.95) 100%)}
+  .pl-veil[hidden]{display:none !important}
+  .pl-veil .pl-kicker{font:600 9.5px/1 var(--mono);letter-spacing:.2em;color:var(--accent);text-transform:uppercase}
+  .pl-veil h4{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+  .pl-veil p{margin:0;font-size:11.5px;color:var(--ink-2);max-width:270px;line-height:1.45}
+  .pl-buy{margin-top:4px;border:0;border-radius:999px;background:var(--grad);color:#fff;font:700 13.5px/1.1 var(--sans);padding:12px 20px;cursor:pointer;box-shadow:0 14px 28px -18px rgba(160,60,90,.85)}
+  .pl-buy:active{transform:translateY(1px)}
+  .pl-buy small{display:block;font:600 9.5px/1 var(--mono);opacity:.9;margin-top:5px;letter-spacing:.08em}
+  .pl-alt{border:0;background:none;color:var(--ink-3);font:600 10.5px/1 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
+  .pl-veil.compact{gap:5px;padding:12px 14px}
+  .pl-veil.compact h4{font-size:13px}
+  .pl-veil.compact p{display:none}
+  .pl-veil.compact .pl-buy{padding:10px 16px;font-size:12px}
+  #saveCard:disabled{opacity:.42;pointer-events:none}
+  .pl-modal{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center;background:rgba(28,22,28,.44);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  @media(min-width:560px){.pl-modal{align-items:center;padding:24px}}
+  .pl-sheet{width:100%;max-width:430px;background:var(--paper);border-radius:22px 22px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -24px 70px -34px rgba(30,20,30,.55)}
+  @media(min-width:560px){.pl-sheet{border-radius:22px}}
+  .pl-sheet h3{margin:0 0 5px;font-size:18.5px;letter-spacing:-.02em;color:var(--ink)}
+  .pl-sheet p{margin:0 0 13px;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+  .pl-sheet input{width:100%;border:1.5px solid var(--line-2);border-radius:12px;background:#fff;padding:13px 14px;font:600 13px/1 var(--mono);letter-spacing:.01em;color:var(--ink)}
+  .pl-sheet input:focus{outline:none;border-color:var(--accent)}
+  .pl-row{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+  .pl-row .pl-buy{flex:1;margin:0;padding:14px 18px}
+  .pl-x{border:0;background:none;color:var(--ink-3);font:600 12px/1 var(--sans);padding:12px 8px;cursor:pointer}
+  .pl-msg{min-height:15px;margin-top:9px;font:600 11.5px/1.4 var(--sans);color:var(--accent)}
+  .pl-msg.ok{color:var(--ok)}
 </style>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -1089,7 +1120,7 @@
 
     <!-- ① 시그널 분석 -->
     <div class="panel" id="panel-signal" role="tabpanel" aria-label="속마음 판독" data-en-aria="The read">
-      <div class="card">
+      <div class="card" data-pl="psych">
         <div class="sec-head"><h3 data-en="3 lines from their head">걔 머릿속 3줄 요약</h3><span class="k">READ</span></div>
         <ol class="psych" id="psychList"></ol>
       </div>
@@ -1099,7 +1130,7 @@
         <div class="stats" id="statsRow"></div>
         <span class="lbl" style="margin-bottom:9px" data-en="Words that keep showing up">제일 많이 튀어나온 말</span>
         <ol class="kw" id="kwList"></ol>
-        <div class="rhythm" id="rhythmBox"></div>
+        <div class="rhythm" id="rhythmBox" data-pl="data"></div>
         <p class="missing" id="sampleNote" hidden></p>
       </div>
 
@@ -1129,7 +1160,7 @@
     <!-- ③ 영수증 -->
     <div class="panel" id="panel-receipt" role="tabpanel" aria-label="시그널 영수증" data-en-aria="Signal receipt" hidden>
       <p class="sec-desc" data-en="A vertical card made for your story. Post it as it is.">스토리에 바로 박제하는 세로 카드. 그대로 올리면 됨.</p>
-      <div class="ticket-wrap">
+      <div class="ticket-wrap" data-pl="receipt">
         <div class="ticket" id="receipt">
           <div class="tk-head"><span>SIGNAL RECEIPT</span><b id="receiptNo">NO.000000</b></div>
           <div class="tk-title" id="tkTitle" data-en="CHAT REPORT">톡 리포트</div>
@@ -1298,6 +1329,208 @@
   const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
   const round1 = (n) => Math.round(n * 10) / 10;
   const pad2 = (n) => String(n).padStart(2, '0');
+
+  /* ══════════ Polar paywall · EN only ══════════
+     Korean (lang=ko) never goes through here: plLive() is false when EN is false,
+     so nothing is locked, hidden or fetched on the Korean page.
+     To go live: set env to 'production' and fill production.orgId / benefitId / checkoutUrl. */
+  const POLAR = {
+    env: 'sandbox',
+    price: '$2.99',
+    sandbox: {
+      api: 'https://sandbox-api.polar.sh',
+      orgId: 'ee74b74f-875a-48d2-8c01-e1af6fcd4346',
+      benefitId: 'c8cfd1cd-87e8-4c8c-8a5c-e87f62b3d2f7',
+      checkoutUrl: 'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_ofgdGD4QW3FPIvAaFknEhuIEbwvCGfr8jBz6s2NAOpX/redirect'
+    },
+    production: {
+      api: 'https://api.polar.sh',
+      orgId: 'e91fa2b7-c670-4f13-a3b7-a73342f9ba6f',
+      benefitId: '77a55599-607d-46c6-aa4b-95c6eef9464f',
+      checkoutUrl: 'https://buy.polar.sh/polar_cl_iWpdF3jb5eC1iyGLn6wg2jYgAxJIHrQy9TNQ23JbUYZ'
+    }
+  };
+  const PL_STORE = 'ts.pl.key';
+  const PL_SEEN = 'ts.pl.checked';
+  const PL_CFG = POLAR[POLAR.env] || {};
+  let plBusy = false;
+
+  function plLive() {
+    if (!EN) return false;
+    if (!PL_CFG.orgId || !PL_CFG.checkoutUrl) return false;
+    if (POLAR.env === 'sandbox') {
+      const h = location.hostname;
+      let q = '';
+      try { q = new URLSearchParams(location.search).get('pl') || ''; } catch (e) {}
+      return h === 'localhost' || h === '127.0.0.1' || q === 'sandbox';
+    }
+    return true;
+  }
+  function plKey() { try { return localStorage.getItem(PL_STORE) || ''; } catch (e) { return ''; } }
+  function plSetKey(k) {
+    try { k ? localStorage.setItem(PL_STORE, k) : localStorage.removeItem(PL_STORE); } catch (e) {}
+  }
+  function plLocked() { return plLive() && !plKey(); }
+  function plMsg(el, text, ok) {
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle('ok', !!ok);
+  }
+
+  /* 실제 검증: 공개 엔드포인트(토큰 불필요) */
+  function plValidate(key) {
+    return fetch(PL_CFG.api + '/v1/customer-portal/license-keys/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Polar-Version': '2026-10' },
+      body: JSON.stringify({ key: key, organization_id: PL_CFG.orgId, benefit_id: PL_CFG.benefitId })
+    }).then((r) => r.status);
+  }
+
+  function plMount() {
+    $$('[data-pl]').forEach((host) => {
+      if (host.querySelector('.pl-veil')) return;
+      host.dataset.plReady = '1';
+      host.classList.add('pl-host');
+      const veil = document.createElement('div');
+      veil.className = 'pl-veil' + (host.dataset.pl === 'data' ? ' compact' : '');
+      veil.hidden = true;
+      veil.innerHTML =
+        '<span class="pl-kicker">' + L('유료 판독', 'Full read') + '</span>' +
+        '<h4>' + L('여기부터 잠김', 'This part is locked') + '</h4>' +
+        '<p>' + L('상대 속마음 판독 · 템포 비교 · 시그널 영수증까지 한 번에.', 'What their messages really mean, the tempo comparison and the signal receipt.') + '</p>' +
+        '<button class="pl-buy" type="button">' + L('전체 결과 열기', 'Unlock the full read') +
+          '<small>' + esc(POLAR.price) + ' · ' + L('1회 결제', 'ONE-TIME') + '</small></button>' +
+        '<button class="pl-alt" type="button">' + L('이미 샀어요 · 키 입력', 'Already bought? Enter your key') + '</button>';
+      veil.addEventListener('click', (e) => {
+        if (e.target.closest('.pl-buy')) { plCheckout(); return; }
+        if (e.target.closest('.pl-alt')) { plModal(false); }
+      });
+      host.appendChild(veil);
+    });
+  }
+
+  function plApply() {
+    const on = plLive();
+    const locked = on && !plKey();
+    if (on) plMount();
+    $$('[data-pl]').forEach((host) => {
+      host.classList.toggle('pl-locked', locked);
+      const veil = host.querySelector('.pl-veil');
+      if (veil) veil.hidden = !locked;
+    });
+    const save = $('#saveCard');
+    if (save) {
+      if (locked) { save.disabled = true; save.setAttribute('title', 'Unlock the full read to save the story card'); }
+      else { save.disabled = false; save.removeAttribute('title'); }
+    }
+  }
+
+  function plCheckout() {
+    if (!PL_CFG.checkoutUrl) { toast(L('결제 준비 중', 'Checkout is not ready yet')); return; }
+    try { sessionStorage.setItem('ts.pl.buying', '1'); } catch (e) {}
+    location.href = PL_CFG.checkoutUrl;
+  }
+
+  let plModalEl = null;
+  function plModal(isPaid) {
+    if (!plModalEl) {
+      const box = document.createElement('div');
+      box.className = 'pl-modal';
+      box.innerHTML =
+        '<div class="pl-sheet" role="dialog" aria-modal="true">' +
+          '<h3></h3><p></p>' +
+          '<input type="text" inputmode="text" autocomplete="off" spellcheck="false" ' +
+            'placeholder="TS-XXXXXXXX-XXXX-XXXX-XXXX" aria-label="License key">' +
+          '<div class="pl-row">' +
+            '<button class="pl-buy" type="button">' + L('잠금 해제', 'Unlock') + '</button>' +
+            '<button class="pl-x" type="button">' + L('나중에', 'Later') + '</button>' +
+          '</div>' +
+          '<div class="pl-msg" aria-live="polite"></div>' +
+        '</div>';
+      document.body.appendChild(box);
+      const input = box.querySelector('input');
+      const msg = box.querySelector('.pl-msg');
+      const go = () => {
+        const key = input.value.trim().toUpperCase();
+        if (key.length < 8) { plMsg(msg, L('키를 붙여넣어 주세요', 'Paste your license key first')); return; }
+        if (plBusy) return;
+        plBusy = true;
+        plMsg(msg, L('확인 중…', 'Checking...'));
+        plValidate(key).then((status) => {
+          plBusy = false;
+          if (status === 200) {
+            plSetKey(key);
+            plApply();
+            plMsg(msg, L('열렸습니다', 'Unlocked'), true);
+            toast(L('전체 결과 열림', 'Full read unlocked'));
+            setTimeout(plClose, 550);
+          } else if (status === 404 || status === 422) {
+            plMsg(msg, L('키가 맞지 않습니다. 다시 확인해 주세요.', 'That key did not work. Check it and try again.'));
+          } else {
+            plMsg(msg, L('지금은 확인이 안 됩니다. 잠시 후 다시.', 'Could not check the key right now. Try again in a moment.'));
+          }
+        }).catch(() => {
+          plBusy = false;
+          plMsg(msg, L('네트워크 오류. 다시 시도해 주세요.', 'Network error. Please try again.'));
+        });
+      };
+      box.querySelector('.pl-buy').addEventListener('click', go);
+      box.querySelector('.pl-x').addEventListener('click', plClose);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+      box.addEventListener('click', (e) => { if (e.target === box) plClose(); });
+      plModalEl = box;
+    }
+    const h3 = plModalEl.querySelector('h3');
+    const p = plModalEl.querySelector('p');
+    const input = plModalEl.querySelector('input');
+    h3.textContent = isPaid ? L('결제 확인됨 · 마지막 한 단계', 'Payment received. One step left.') : L('라이선스 키 입력', 'Enter your license key');
+    p.textContent = isPaid
+      ? L('결제 확인 메일로 온 키(TS-...)를 붙여넣으면 이 기기에서 바로 열립니다.', 'Paste the key from your TalkSignal receipt email (it starts with TS-). It unlocks this device and stays unlocked.')
+      : L('구매할 때 받은 키(TS-...)를 붙여넣으면 바로 열립니다.', 'Paste the key you got with your purchase (it starts with TS-).');
+    plModalEl.querySelector('.pl-msg').textContent = '';
+    plModalEl.classList.remove('pl-closing');
+    plModalEl.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    try { input.value = ''; } catch (e) {}
+    setTimeout(() => { try { input.focus(); } catch (e) {} }, 120);
+  }
+  function plClose() {
+    if (!plModalEl) return;
+    plModalEl.hidden = true;
+    document.documentElement.style.overflow = '';
+    try {
+      const u = new URL(location.href);
+      if (u.searchParams.has('paid') || u.searchParams.has('checkout_id')) {
+        u.searchParams.delete('paid');
+        u.searchParams.delete('checkout_id');
+        history.replaceState(null, '', u.toString());
+      }
+    } catch (e) {}
+  }
+
+  function plBoot() {
+    if (!EN) return;
+    plMount();
+    plApply();
+    if (!plLive()) return;
+    let q = {};
+    try { q = new URLSearchParams(location.search); } catch (e) {}
+    if (q.get('paid') === '1' && !plKey()) {
+      plModal(true);
+      try { history.replaceState(null, '', location.pathname + '?lang=en'); } catch (e) {}
+    }
+    const key = plKey();
+    if (key) {
+      let checked = 0;
+      try { checked = +(localStorage.getItem(PL_SEEN) || 0); } catch (e) {}
+      if (Date.now() - checked > 86400000) {
+        plValidate(key).then((status) => {
+          if (status === 200) { try { localStorage.setItem(PL_SEEN, String(Date.now())); } catch (e) {} }
+          else if (status === 404 || status === 422) { plSetKey(''); plApply(); }
+        }).catch(() => {});
+      }
+    }
+  }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function hashStr(s) {
@@ -3400,6 +3633,7 @@
       } else note.hidden = true;
     }
     renderOppChooser(r);
+    plApply();
   }
 
   function animateDial(score) {
@@ -4464,6 +4698,7 @@
 
     restore();
     watchViewport();
+    plBoot();
   }
 
   function restore() {
