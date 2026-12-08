@@ -2750,7 +2750,7 @@
     /* 영어 문장은 한글보다 글자수가 길어서 임계값을 그대로 쓰면 늘 "장문"이 됨 */
     const oAvgN = EN ? oAvg / 1.8 : oAvg;
     const mAveN = EN ? mAvg / 1.8 : mAvg;
-    const laugh = cnt(joined, /ㅋ/g) + cnt(joined, /\b(?:lol+l?|lmao|lmfao|rofl|lolol|haha|hahaha|hehe|hihi|dying)\b/gi);
+    const laugh = cnt(joined, /ㅋ/g) + cnt(joined, /\b(?:lol+l?|lmao|lmfao|rofl|lolol|haha|hahaha|hehe|hihi|dying|omg)\b/gi);
     const haha = cnt(joined, /ㅎ/g) + cnt(joined, /\b(?:ha){2,}(?:ha)?\b/gi);
     const qCount = oMsgs.filter((m) => m.txt.includes('?')).length;
     const excl = cnt(joined, /!/g);
