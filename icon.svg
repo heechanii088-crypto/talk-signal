@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="톡시그널">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D9647A"/>
+      <stop offset="0.5" stop-color="#C56E9A"/>
+      <stop offset="1" stop-color="#9281D2"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="45" fill="url(#g)"/>
+  <rect x="46" y="44" width="100" height="74" rx="26" fill="#FFFBF4"/>
+  <path d="M76 112v28l28-26z" fill="#FFFBF4"/>
+  <circle cx="76" cy="81" r="6" fill="#D9576D"/>
+  <circle cx="96" cy="81" r="6" fill="#D9576D"/>
+  <circle cx="116" cy="81" r="6" fill="#D9576D"/>
+</svg>
