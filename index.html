@@ -896,6 +896,7 @@
   .pl-x{border:0;background:none;color:var(--ink-3);font:600 12px/1 var(--sans);padding:12px 8px;cursor:pointer}
   .pl-msg{min-height:15px;margin-top:9px;font:600 11.5px/1.4 var(--sans);color:var(--accent)}
   .pl-msg.ok{color:var(--ok)}
+  .pl-get{display:inline-block;margin-top:10px;font:600 11.5px/1 var(--sans);color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 </style>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -1341,12 +1342,14 @@
       api: 'https://sandbox-api.polar.sh',
       orgId: 'ee74b74f-875a-48d2-8c01-e1af6fcd4346',
       benefitId: 'c8cfd1cd-87e8-4c8c-8a5c-e87f62b3d2f7',
+      portal: 'https://sandbox.polar.sh/talksignal-sandbox/portal',
       checkoutUrl: 'https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_ofgdGD4QW3FPIvAaFknEhuIEbwvCGfr8jBz6s2NAOpX/redirect'
     },
     production: {
       api: 'https://api.polar.sh',
       orgId: 'e91fa2b7-c670-4f13-a3b7-a73342f9ba6f',
       benefitId: '77a55599-607d-46c6-aa4b-95c6eef9464f',
+      portal: 'https://polar.sh/talksignal/portal',
       checkoutUrl: 'https://buy.polar.sh/polar_cl_iWpdF3jb5eC1iyGLn6wg2jYgAxJIHrQy9TNQ23JbUYZ'
     }
   };
@@ -1446,6 +1449,7 @@
             '<button class="pl-x" type="button">' + L('나중에', 'Later') + '</button>' +
           '</div>' +
           '<div class="pl-msg" aria-live="polite"></div>' +
+          '<a class="pl-get" target="_blank" rel="noopener">' + L('라이선스 키 받기', 'Get my license key') + '</a>' +
         '</div>';
       document.body.appendChild(box);
       const input = box.querySelector('input');
@@ -1485,8 +1489,11 @@
     const input = plModalEl.querySelector('input');
     h3.textContent = isPaid ? L('결제 확인됨 · 마지막 한 단계', 'Payment received. One step left.') : L('라이선스 키 입력', 'Enter your license key');
     p.textContent = isPaid
-      ? L('결제 확인 메일로 온 키(TS-...)를 붙여넣으면 이 기기에서 바로 열립니다.', 'Paste the key from your TalkSignal receipt email (it starts with TS-). It unlocks this device and stays unlocked.')
+      ? L('키는 Polar 결제 완료 화면과 메일로 옵니다. 아래에서 키를 확인한 뒤 붙여넣으면 이 기기에서 바로 열리고, 다음에도 유지됩니다.',
+          'Your key is on the Polar confirmation page and in your order email. Tap below to get it, then paste it here: it unlocks this device and stays unlocked.')
       : L('구매할 때 받은 키(TS-...)를 붙여넣으면 바로 열립니다.', 'Paste the key you got with your purchase (it starts with TS-).');
+    const get = plModalEl.querySelector('.pl-get');
+    if (get) get.href = PL_CFG.portal || '#';
     plModalEl.querySelector('.pl-msg').textContent = '';
     plModalEl.classList.remove('pl-closing');
     plModalEl.hidden = false;
