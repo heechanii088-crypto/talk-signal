@@ -1,11 +1,11 @@
 # 톡시그널 · 썸인가 어장인가
 
 카톡 대화를 붙여넣으면 관계 온도와 상대 유형, 마지막 톡에 뭐라고 답할지까지 뽑아주는 **단일 페이지 웹 앱**입니다.
-빌드도, 서버도, 외부 라이브러리도 없습니다. `index.html` 하나가 전부입니다.
+빌드도, 서버도 없습니다. `index.html` 하나가 전부입니다.
 
-- 배포: GitHub Pages (`main` 브랜치 `/` 루트)
-- 주소: https://heechanii088-crypto.github.io/talk-signal/
-- 동작: 100% 클라이언트 사이드. 카톡 내보내기 파일이나 붙여넣은 글은 브라우저 밖으로 나가지 않습니다.
+- 배포: Vercel (`main` 브랜치 자동 배포)
+- 주소: https://talk-signal.vercel.app/
+- 동작: 카톡 대화는 100% 브라우저 안에서만 처리. 결제 버튼을 누를 때만 포트원 SDK를 불러옵니다.
 
 ## 파일
 
@@ -16,21 +16,53 @@
 | `icon.svg`, `icon-180.png`, `icon-512.png` | 파비콘 / 애플 터치 아이콘 |
 | `robots.txt` | 검색 허용 |
 
-## 수익화 붙이는 자리
+## 무료 / 990원 유료 리포트
 
-`index.html` 맨 아래 푸터(`<footer class="site-foot">`)에 자리를 비워 두었습니다.
+| 구간 | 내용 | 공개 |
+| --- | --- | --- |
+| 호감 온도 게이지, 상대 유형, 한 줄 요약, 태그 | 무료 | 항상 |
+| 기본 통계 (주고받은 톡 수, 질문 수) | 무료 | 항상 |
+| 답장 치트키 3개, 상황 6, 고백 타이밍 | 무료 | 항상 |
+| 찐 시그널 3줄 (`#lockPsych`) | 유료 | 블러 잠금 |
+| 템포 비교 카드 (`#lockData`) | 유료 | 블러 잠금 |
+| SIGNAL RECEIPT 풀버전 + 스토리 카드 저장 (`#lockReceipt`) | 유료 | 블러 잠금 |
 
-1. **광고(애드센스·애드핏)** — `<div class="ad-slot" id="ad-slot-bottom">` 안에 배너 코드를 넣으면 그때부터 영역이 보입니다.
-   비어 있는 동안은 `:empty` 규칙으로 화면에서 완전히 빠집니다.
-2. **쿠팡파트너스 배너** — 같은 `.ad-slot` 안에 넣거나 블록을 하나 더 복사해서 쓰세요.
-3. **송금·후원 링크(토스·카카오페이 등)** — `.sf-row` 안의 주석 자리에 `<a class="sf-link" href="...">` 를 추가하세요.
-4. **문의 메일** — 같은 `.sf-row` 안에 `<a class="sf-link" href="mailto:...">문의</a>`.
+샘플 대화(칩 3종)는 체험용으로 전체 공개됩니다.
 
-애드센스를 붙일 때는 푸터의 "대화 내용은 어디로 가나요?" 안내(개인정보 처리 설명)를 그대로 두는 편이 승인에 유리합니다.
+잠금 판정은 `gateOpen()` 하나로 모여 있습니다. 결제 후 열람 권한은 `localStorage`의 `ts.paid.v1`에 대화 서명별로 저장되고, 브라우저 기록을 지우면 다시 잠깁니다.
+
+## 결제 설정 (PortOne V2)
+
+`index.html`의 스크립트 상단 두 객체만 채우면 됩니다.
+
+```js
+const PAY_CONFIG = {
+  price: 990,
+  storeId: '',            // 포트원 관리자 콘솔 > 연동 정보 > 상점 ID
+  channelKey: '',         // 포트원 관리자 콘솔 > 채널 관리 > 채널 키 (토스페이먼츠 등)
+  ...
+};
+
+const BUSINESS = {        // PG 심사용 사업자 정보 (비우면 푸터에 '미입력'으로 표시)
+  company: '', ceo: '', bizNo: '', mailOrderNo: '', address: '', email: '', phone: '', ...
+};
+```
+
+- `storeId` / `channelKey`가 비어 있으면 결제 버튼은 '준비 중' 톤으로 보이고, 누르면 "정식 결제 심사 연결 준비 중입니다" 안내가 뜹니다.
+- 값이 채워지면 `PortOne.requestPayment`가 바로 호출됩니다. 결제수단은 카드(`CARD`), 토스페이(`EASY_PAY`+`TOSSPAY`), 카카오페이(`EASY_PAY`+`KAKAOPAY`) 세 가지입니다.
+- 결제 ID는 `talk-<timestamp>-<random>` 형식으로 매번 새로 만듭니다.
+
+### 남은 일 (정식 오픈 전)
+
+1. 포트원 콘솔에서 상점 ID와 채널 키를 발급해 `PAY_CONFIG`에 넣기.
+2. `BUSINESS`에 상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소, 고객센터 이메일·전화 채우기.
+3. **서버 결제 검증**: 지금은 브라우저 응답만으로 잠금을 풉니다. `paymentId`를 서버(Vercel 서버리스 함수)로 보내 PortOne REST로 결제 상태를 조회하고, `status === "PAID"`일 때만 열어야 합니다. 검증이 없으면 개발자 도구로 우회할 수 있습니다.
+
+## 법적 고지
+
+푸터의 사업자 정보 블록과 이용약관·개인정보처리방침·환불 규정 모달은 `DOCS` 객체에 들어 있습니다. 문구나 사업자 정보가 바뀌면 그대로 수정하면 됩니다.
 
 ## 수정 방법
-
-파일을 고치고 `main` 브랜치에 푸시하면 1~2분 안에 자동 반영됩니다. 별도 빌드 단계는 없습니다.
 
 ```bash
 git clone https://github.com/heechanii088-crypto/talk-signal.git
@@ -39,8 +71,6 @@ cd talk-signal
 git commit -am "update"
 git push
 ```
-
-Vercel에서 쓰려면 **Add New → Project → Import Git Repository**에서 이 저장소를 그대로 선택하면 됩니다(프레임워크 없음, 루트 `index.html`).
 
 ## 안내
 
